@@ -32,9 +32,9 @@ class CouponService(
 
     @Transactional
     fun issue(couponId: Long, userId: Long): Issuance {
-        val coupon = couponRepository.findById(couponId)
-            .orElseThrow { CouponNotFoundException() }
-
+        val coupon = couponRepository.findByIdFOrUpdate(couponId)
+            ?: throw CouponNotFoundException()
+d
         val now = LocalDateTime.now()
 
         if (!coupon.isBookingOpen(now)) {

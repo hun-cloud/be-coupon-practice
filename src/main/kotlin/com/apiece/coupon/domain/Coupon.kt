@@ -21,7 +21,7 @@ class Coupon(
     @Column(nullable = false)
     var validityDays: Int = 7,
 
-    var startsAt: LocalDateTime? = null,
+    var startedAt: LocalDateTime? = null,
 
     @Column(nullable = false, updatable = false)
     var createdAt: LocalDateTime = LocalDateTime.now(),
@@ -30,4 +30,9 @@ class Coupon(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 ) {
+
+    fun isBookingOpen(now: LocalDateTime): Boolean =
+        startedAt?.let { !now.isBefore(it) } ?: true
+
+    fun isSoldOut(): Boolean = issuedQuantity >= totalQuantity
 }

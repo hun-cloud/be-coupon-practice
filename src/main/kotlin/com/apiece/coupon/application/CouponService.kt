@@ -17,23 +17,26 @@ import java.time.LocalDateTime
 class CouponService(
     private val couponRepository: CouponRepository,
     private val issuanceRepository: IssuanceRepository,
+    private val couponIssuer: CouponIssuer,
 ) {
 
     @Transactional
     fun createCoupon(request: CreateCouponRequest): Coupon {
-        val coupon = Coupon(
+        val coupon = couponRepository.save(Coupon(
             name = request.name,
             totalQuantity = request.totalQuantity,
             validityDays = request.validityDays,
             startedAt = request.startsAt,
-        )
-        return couponRepository.save(coupon)
+        ))
+        couponIssuer.initStock(coupon.id!!, coupon.totalQuantity)
+
+        return coupon
     }
 
     @Transactional
     fun issue(couponId: Long, userId: Long): Issuance {
-        val coupon = couponRepository.findByIdFOrUpdate(couponId)
-            ?: throw CouponNotFoundException()
+        val coupon = couponRepository.findById(couponId)
+            .orElseThrow { CouponNotFoundException() }
 
         val now = LocalDateTime.now()
 
@@ -46,6 +49,9 @@ class CouponService(
         if (issuanceRepository.existsByUserIdAndCouponId(userId, couponId)) {
             throw AlreadyIssuedException()
         }
+
+        couponIssuer.tryIssue(couponId)
+        couponRepository.incrementIssuedQuantity(couponId)
 
         coupon.issuedQuantity++
 

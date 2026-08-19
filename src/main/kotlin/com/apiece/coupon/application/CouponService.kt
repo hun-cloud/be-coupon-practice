@@ -34,7 +34,7 @@ class CouponService(
     fun issue(couponId: Long, userId: Long): Issuance {
         val coupon = couponRepository.findByIdFOrUpdate(couponId)
             ?: throw CouponNotFoundException()
-d
+
         val now = LocalDateTime.now()
 
         if (!coupon.isBookingOpen(now)) {
